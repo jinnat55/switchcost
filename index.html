@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SwitchCost — what does your quiz cost to answer?</title>
+<meta name="description" content="Measure how many switch or key presses a quiz takes, then download a version that asks for far fewer.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='7' width='26' height='22' rx='7' fill='%23b3400f'/><rect x='3' y='3' width='26' height='22' rx='7' fill='%23ff6a2b'/></svg>">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="skip" href="#start">Skip to the measurement</a>
+<header class="top"><span class="brand"><span class="cap" aria-hidden="true"></span>SwitchCost</span></header>
+<main>
+  <section class="hero" aria-labelledby="h1">
+    <div>
+      <h1 id="h1">Accessible is not the same as easy.</h1>
+      <p class="lede">Students who use a keyboard or a switch pay for every menu, button and drop-down. SwitchCost counts that effort, shows where it goes, and builds a version of the same quiz that asks for much less.</p>
+      <p class="note">Runs entirely in your browser. No account, no AI, nothing uploaded.</p>
+    </div>
+    <div class="stacks" id="heroStacks" aria-live="polite"></div>
+  </section>
+
+  <section class="card" id="start" aria-labelledby="s1">
+    <h2 id="s1"><span class="num">1</span> Choose a quiz</h2>
+    <div class="samples" id="samples"></div>
+    <details>
+      <summary>Use your own quiz page</summary>
+      <p>Open your quiz in the browser, save the page as HTML, then pick the file or paste its source. Use a practice copy with no student names.</p>
+      <label class="field">HTML file <input type="file" id="file" accept=".html,.htm,text/html"></label>
+      <label class="field">or paste HTML <textarea id="paste" rows="5" spellcheck="false" placeholder="&lt;form&gt;&lt;fieldset&gt;&lt;legend&gt;Question…"></textarea></label>
+      <button type="button" class="btn" id="usePaste">Measure this page</button>
+    </details>
+    <p id="status" role="status"></p>
+  </section>
+
+  <section class="card" aria-labelledby="s2">
+    <h2 id="s2"><span class="num">2</span> See what it costs</h2>
+    <fieldset class="methods" id="methods"><legend>How does the student answer?</legend></fieldset>
+    <div class="settings">
+      <label>Seconds per deliberate press <input type="number" id="spp" min="0.3" max="10" step="0.1" value="1"></label>
+      <label>Auto-scan interval, seconds <input type="number" id="scan" min="0.4" max="5" step="0.1" value="1.2"></label>
+    </div>
+    <div id="result" class="result" aria-live="polite"></div>
+    <div id="compare"></div>
+    <div id="barriers"></div>
+    <div id="fixes"></div>
+    <details id="assume"><summary>How these numbers are worked out</summary>
+      <ul>
+        <li>The task is: answer every question once, then submit. The same answers are used for both versions (a middle option; two boxes for “choose all”).</li>
+        <li>Keyboard: Tab moves forward only; a radio group is one Tab stop and arrows move inside it.</li>
+        <li>Two switches: every button, box and link is one step. After a selection the scan carries on from there, which favours the original page (many systems restart from the top).</li>
+        <li>One switch auto scan: one press per choice, and time is the number of highlight steps × interval. Group scan: two presses, region then item.</li>
+        <li>Your own page is read without its external stylesheets and scripts, so anything they hide or add is not reflected.</li>
+        <li>Typing on an on-screen keyboard is not counted. Thinking and reading time are not counted.</li>
+        <li>These are estimates from a model, not timings from real users. Settings differ from person to person.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="s3">
+    <h2 id="s3"><span class="num">3</span> Feel it yourself</h2>
+    <p>Answer the quiz with the method chosen above and watch the counter. In switch modes: <kbd>Space</kbd> and <kbd>Enter</kbd> are your switches. Press <kbd>Esc</kbd> or Stop to leave.</p>
+    <div class="tryBar">
+      <button type="button" class="btn" id="tryOld">Try the original page</button>
+      <button type="button" class="btn primary" id="tryNew">Try the SwitchCost version</button>
+      <button type="button" class="btn" id="stop" hidden>Stop</button>
+      <output id="counter" aria-live="off">0 presses</output>
+    </div>
+    <p id="tryStatus" role="status"></p>
+    <div class="stage">
+      <iframe id="frame" title="The original quiz page" sandbox="allow-same-origin"></iframe>
+      <div id="player" class="pl" hidden></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s4">
+    <h2 id="s4"><span class="num">4</span> Take the low-effort version with you</h2>
+    <div id="check"></div>
+    <button type="button" class="btn primary" id="download">Download the quiz (one HTML file)</button>
+    <p class="note">The file opens already set to the method and speed chosen above, so one press starts it. It works offline and has no time limit. It does not send answers anywhere, so it suits practice and self-checks, not graded exams.</p>
+  </section>
+</main>
+<footer class="foot">Built for AccessED Hacks. Sample quizzes are invented. Test with the student who will use it: their settings matter more than any estimate.</footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
