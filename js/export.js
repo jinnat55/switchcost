@@ -7,7 +7,7 @@ export const PLAYER_CSS = `
 *{box-sizing:border-box}.pl{font:20px/1.5 system-ui,sans-serif;color:#14162b}
 .pl-step{margin:0 0 4px;color:#4b4f6b;font-size:16px}.pl-prompt{font-size:26px;line-height:1.3;margin:0 0 16px}
 .pl-prompt:focus{outline:none}.pl-hint{color:#4b4f6b}.pl-img{max-width:100%;border-radius:12px}
-.pl-items{display:grid;gap:14px}.pl-btn,.pl-field{font:inherit;min-height:60px;padding:12px 20px;border-radius:14px;border:2px solid #14162b;background:#fff;color:#14162b;text-align:left;cursor:pointer;box-shadow:0 5px 0 #14162b}
+.pl-items{display:grid;gap:14px}.pl-btn,.pl-field{font:inherit;min-height:60px;padding:12px 20px;border-radius:14px;border:2px solid #14162b;background:#fff;color:#14162b;text-align:start;cursor:pointer;box-shadow:0 5px 0 #14162b}
 .pl-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #14162b}.pl-btn[aria-pressed="true"]{background:#14162b;color:#fff}
 .pl-btn[aria-pressed="true"]::before{content:"✓ "}.pl-next,.pl-submit{background:#ffd9c7;font-weight:700}
 .pl-back,.pl-undo,.pl-change{min-height:48px;font-size:16px;box-shadow:0 3px 0 #14162b}
@@ -31,7 +31,7 @@ fieldset{border:1px solid #e2ddd4;border-radius:22px;background:#fff;padding:22p
 legend{float:left;width:100%;font-weight:700;font-size:22px}p{clear:both}label{display:inline-block;margin:0 16px 8px 0}
 select{font:inherit;min-height:46px;border:2px solid #14162b;border-radius:12px;padding:6px 10px;background:#fff;max-width:100%}
 #quiz:not(:empty){background:#fff;border:1px solid #e2ddd4;border-radius:22px;padding:26px;box-shadow:0 24px 40px -24px rgba(20,22,43,.35)}${PLAYER_CSS}</style></head>
-<body><main><h1 style="font:800 24px system-ui">${esc(quiz.title)}</h1>
+<body><main><h1 dir="auto" style="font:800 24px system-ui">${esc(quiz.title)}</h1>
 <fieldset id="setup"><legend>How do you want to answer?</legend>
 <p><label>Method <select id="mode">${methods.map(([v, l]) => option(v, l, mode)).join('')}</select></label>
 <label>Scan interval <select id="speed">${speeds.map((ms) => option(ms, `${ms / 1000} seconds`, Math.round(interval))).join('')}</select></label></p>

@@ -21,7 +21,7 @@ const opts = () => ({
   secondsPerPress: Math.min(10, Math.max(0.3, Number($('spp').value) || 1)),
   scanInterval: Math.min(5, Math.max(0.4, Number($('scan').value) || 1.2)),
 });
-const fmtTime = (s) => (s < 90 ? `${Math.round(s)} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`);
+const fmtTime = (x) => { const s = Math.round(x); return s < 90 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`; };
 
 function load(html, key) {
   stopLive();
@@ -150,7 +150,8 @@ async function tryOriginal() {
   setCounter(0);
   const count = () => setCounter(++presses);
   const onSubmit = (e) => {
-    if (e.target.closest('[data-submit],[type="submit"]')) {
+    const submit = state.page.items[state.page.submitIndex]?.el;
+    if (submit ? submit.contains(e.target) : e.target.closest('[data-submit],[type="submit"]')) {
       const n = presses;
       setTimeout(() => stopLive(`Submitted the original page in ${n} presses.`), 0);
     }

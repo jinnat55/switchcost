@@ -5,7 +5,7 @@ export function mountPlayer(root, quiz, opts) {
   const doc = root.ownerDocument;
   let q = 0, order = [], done = false, presses = 0, current = [], scanner = null;
   const answers = quiz.questions.map(() => null);
-  const el = (tag, text, cls) => { const n = doc.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+  const el = (tag, text, cls) => { const n = doc.createElement(tag); if (text != null) { n.textContent = text; n.dir = 'auto'; } if (cls) n.className = cls; return n; };
   const count = () => { presses++; onPress?.(presses); };
 
   function render(keepFocus) {
@@ -27,7 +27,7 @@ export function mountPlayer(root, quiz, opts) {
     const box = el('div', null, 'pl-items');
     current = items.map((item) => {
       let node;
-      if (item.role === 'field') { node = el('input', null, 'pl-field'); node.type = 'text'; node.value = answers[q] || ''; node.setAttribute('aria-label', question.prompt); node.oninput = () => { answers[q] = node.value; }; }
+      if (item.role === 'field') { node = el('input', null, 'pl-field'); node.type = 'text'; node.value = answers[q] || ''; node.setAttribute('aria-label', question.prompt); node.dir = 'auto'; node.oninput = () => { answers[q] = node.value; }; }
       else {
         node = el('button', item.label, `pl-btn pl-${item.role}`);
         node.type = 'button';

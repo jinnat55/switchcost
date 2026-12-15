@@ -56,6 +56,16 @@ export function extract(doc) {
   reachable.sort((a, b) => (rank(a) === rank(b) ? 0 : rank(a) - rank(b)));
 
   const regions = new Map();
+  // Radios without a name: group them by their question box so each question stays whole.
+  const boxes = new Map();
+  const radioKey = (el) => {
+    const form = el.form ? [...doc.forms].indexOf(el.form) : '';
+    if (el.name) return `${form}:${el.name}`;
+    const box = el.closest('fieldset,[data-question],[role="group"]');
+    if (!box) return `#${reachable.indexOf(el)}`;
+    if (!boxes.has(box)) boxes.set(box, boxes.size);
+    return `${form}:#box${boxes.get(box)}`;
+  };
   const items = reachable.map((el) => {
     const region = regionOf(el);
     if (!regions.has(region)) regions.set(region, `r${regions.size}`);
@@ -63,7 +73,7 @@ export function extract(doc) {
     return {
       el,
       group: regions.get(region),
-      radio: el.tagName === 'INPUT' && type === 'radio' ? `${el.form ? [...doc.forms].indexOf(el.form) : ''}:${el.name}` : null,
+      radio: el.tagName === 'INPUT' && type === 'radio' ? radioKey(el) : null,
       nav: !!el.closest('nav,header,footer,aside') || el.matches('a[href^="#"]'),
     };
   });
@@ -140,7 +150,8 @@ export function extract(doc) {
   const buttons = items.filter((it) => it.el.matches('button,input[type="submit"]'));
   const submit = items.find((it) => it.el.matches('[data-submit]'))
     || buttons.find((it) => /submit|finish|turn in|hand in|done/i.test(it.el.textContent || it.el.value))
-    || buttons.find((it) => it.el.getAttribute('type') === 'submit');
+    // A <button> inside a form submits by default; the last one is usually "submit" in any language.
+    || buttons.filter((it) => it.el.type === 'submit').pop();
   if (submit) actions.push({ type: 'activate', item: items.indexOf(submit) });
   else barriers.push({ kind: 'content', text: 'No submit button was found, so finishing is not counted' });
 
@@ -163,6 +174,7 @@ export function extract(doc) {
   found.forEach((q, i) => {
     if (!q.prompt) unsupported.push(`Question ${i + 1} has no readable wording (no legend, heading or label)`);
     if (q.options.some((o) => !o.text)) unsupported.push(`Question ${i + 1} has an answer with no text`);
+    if (q.type !== 'text' && !q.options.length) unsupported.push(`Question ${i + 1} has no answer options`);
   });
   if (!found.length) unsupported.push('No quiz questions were found');
 
