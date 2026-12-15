@@ -2,6 +2,8 @@
 
 **Accessible is not the same as easy.** SwitchCost counts how many key or switch presses a quiz asks of a student, shows where the effort goes, and builds a version of the same quiz that asks for much less.
 
+**Live demo:** https://jinnat55.github.io/switchcost/
+
 ![Original page 43 presses, SwitchCost version 21](docs/screens/1-before-after.png)
 
 ## The barrier

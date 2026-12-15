@@ -41,7 +41,7 @@ HTML, CSS, JavaScript (ES modules, no framework, no dependencies), Node.js test 
 - The downloaded quiz keeps answers on the device; it is for practice and self-checks, not graded exams.
 
 ## Try it
-No install: open the app, or run `python3 -m http.server 8765` in the repo and open http://localhost:8765. Tests: `node --test` (9 unit tests) and `python3 tests/e2e.py` (16 end-to-end runs).
+No install: open https://jinnat55.github.io/switchcost/ , or run `python3 -m http.server 8765` in the repo and open http://localhost:8765. Tests: `node --test` (9 unit tests) and `python3 tests/e2e.py` (16 end-to-end runs).
 
 ## Screenshots
 `docs/screens/1-before-after.png`, `2-costs-and-fixes.png`, `3-switch-player.png`, `4-blocked-task.png`.
