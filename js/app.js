@@ -94,7 +94,7 @@ function render() {
     if (before.blocked.length) headline = 'The original cannot be finished without a mouse. The new version can.';
     else if (before[metric] > 0) {
       const saved = Math.round((1 - after[metric] / before[metric]) * 100);
-      headline = saved > 0 ? `${saved}% ${metric === 'presses' ? 'fewer presses' : 'less scanning time'} for the same questions.` : 'This page is already lean. The new version saves nothing with this method.';
+      headline = saved > 0 ? `${saved}% ${metric === 'presses' ? 'fewer presses' : 'less scanning time'} for the same questions.` : saved === 0 ? 'This page is already lean. The new version saves nothing with this method.' : `This page is already lean. The new version costs ${-saved}% more ${metric === 'presses' ? 'presses' : 'scanning time'} with this method.`;
     }
   }
   $('result').replaceChildren(el('p', { class: 'headline' }, headline));
@@ -139,12 +139,14 @@ function stopLive(message = '') {
   $('stop').hidden = true;
   $('player').hidden = true;
   $('frame').hidden = false;
+  $('frame').inert = true;
   $('tryStatus').textContent = message;
 }
 
 async function tryOriginal() {
   await load(state.html, state.key); // fresh copy with nothing filled in
   const frame = $('frame');
+  frame.inert = false; // only the live try puts the original page in the tab order
   const doc = frame.contentDocument;
   let presses = 0;
   setCounter(0);
@@ -179,6 +181,7 @@ async function tryOriginal() {
 function tryRebuilt() {
   stopLive();
   $('frame').hidden = true;
+  $('frame').inert = true;
   const root = $('player');
   root.hidden = false;
   setCounter(0);

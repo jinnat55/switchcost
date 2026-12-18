@@ -6,6 +6,11 @@
 ## Inspiration
 A learner wants to finish a short quiz, but every menu, button and drop-down gets in the way when you move through a page with a keyboard or a switch. Checkers say whether something can be operated. We wanted to know what it costs.
 
+## Learning value
+The learning task is a short quiz, the kind a student uses for practice or a self-check (the samples are a five-question biology quiz and a drag-to-order life-cycle activity). When a student must press a switch many times to reach each answer, the effort goes into operating the page instead of recalling the answer. One account of using a switch for a day reports typing at about 2.2 words a minute and needing several activations just to scroll (Axess Lab, "I used switch control for a day"; a sighted tester's account, not a study of learners). SwitchCost keeps the questions and answer options word for word, drops the extra controls in between, and shows the teacher the cost. We do not claim a measured effect on scores or learning; that needs testing with learners.
+
+Teacher workflow: paste or open the quiz page, read the cost for the student's access method, apply the top-ranked page edit, or download the rebuilt one-file quiz for practice.
+
 ## Who it is for
 Students who answer with a keyboard or one or two switches (for example because of a motor disability), and the teachers and accessibility staff who build their quizzes. The barrier it removes: the extra effort and time a quiz page costs these students, which accessibility checkers do not measure.
 
@@ -22,7 +27,7 @@ Plain HTML, CSS and JavaScript, fully in the browser, with no server and no AI c
 Making the comparison fair. The original page gets credit for its skip link and scanning continues from the last selection. Group scan turned out one press worse in the new version, and we show that.
 
 ## What we are proud of
-Sixteen end-to-end runs where real key presses match the predicted count exactly. Wording that cannot be carried over is listed, never silently dropped.
+Sixteen end-to-end runs where automated key presses (Playwright) match the predicted press count exactly. Wording that cannot be carried over is listed, never silently dropped.
 
 ## What we learned
 Fewer presses and less waiting are different goals. With one-switch auto scan the press count barely moves while waiting falls from 41 s to 16 s.
@@ -34,11 +39,19 @@ Testing with switch users and their teachers, their real scan settings, and supp
 HTML, CSS, JavaScript (ES modules, no framework, no dependencies), Node.js test runner, Playwright + Chromium (end-to-end tests), ffmpeg and Kokoro TTS (demo video only).
 
 ## Limitations
-- Press and time figures are model estimates checked against real key presses in automated tests; they are not timings from switch users yet.
+- Press counts are checked against automated key presses in 16 browser runs. Times are model estimates only (press time and scan speed are settings), and none come from switch users yet.
+- Page-level tools such as "Read aloud" or "Text size" buttons on the original page are not carried over; the downloaded quiz relies on the browser's own zoom and the student's screen reader.
+- Two answer controls with the same id are flagged, because their labels may be read wrongly.
 - Reads ordinary HTML forms: radio groups, checkbox groups, drop-downs, text boxes and draggable lists. Custom widgets, tables, formulas and media are reported as unsupported and no new version is offered.
 - A pasted page is read without its external stylesheets and scripts.
 - Typing on an on-screen keyboard is not counted.
 - The downloaded quiz keeps answers on the device; it is for practice and self-checks, not graded exams.
+
+## Accessibility testing of SwitchCost itself
+- axe-core 4 (WCAG 2.0/2.1 A and AA plus best-practice rules): 0 violations on the main page at 1280, 640 (a 200 % zoom equivalent) and 390 px wide, with no sideways scrolling. 0 violations on the step-by-step player and on the downloaded quiz (start and question states).
+- Keyboard only: the first 60 Tab stops of the app all show a visible focus ring. The embedded preview of the original page is skipped in the tab order until the student chooses to try it.
+- 16 automated end-to-end runs press only Tab, Space, Enter and arrows (two switches, one switch auto scan, one switch group scan).
+- Not tested: a real screen reader (NVDA, VoiceOver), real switch hardware, browsers other than Chromium, and real users.
 
 ## Try it
 No install: open https://jinnat55.github.io/switchcost/ , or run `python3 -m http.server 8765` in the repo and open http://localhost:8765. Tests: `node --test` (9 unit tests) and `python3 tests/e2e.py` (16 end-to-end runs).
@@ -46,10 +59,13 @@ No install: open https://jinnat55.github.io/switchcost/ , or run `python3 -m htt
 ## Screenshots
 `docs/screens/1-before-after.png`, `2-costs-and-fixes.png`, `3-switch-player.png`, `4-blocked-task.png`.
 
+## Team
+jinnat55 (solo entry).
+
 ## Judge walkthrough
 1. Open the app. The biology sample is already measured.
 2. Press **Try the SwitchCost version** and answer with Space (move) and Enter (select).
 3. Choose **Drag-to-order activity** to see a task that cannot be done without dragging.
 
 ## Credits and disclosure
-New project built during the hackathon. AI assistance (Claude) was used for research, code, tests and video. Narration is a synthetic voice (Kokoro). Sample data is invented.
+New project with no pre-existing code, built on 15-16 December 2026. The event page shows two end dates (20 November in the rules text, 20 December in the page header); we followed the 20 December header. AI assistance (Claude) was used for research, code, tests and video. Narration is a synthetic voice (Kokoro). Sample data is invented.

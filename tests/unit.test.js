@@ -16,6 +16,11 @@ test('auto scan: one press each, time from distance', () => {
   assert.equal(r.seconds, (4 + 2) * 2);
 });
 test('group scan: two presses each', () => assert.equal(simulate(page, 'group1').presses, 4));
+test('group scan time: (group + item + 2) steps per choice', () => {
+  // item 3 is item 1 of group 1: 1 + 1 + 2 = 4 steps; item 5 is item 0 of group 2: 2 + 0 + 2 = 4 steps
+  assert.equal(simulate(page, 'group1', { scanInterval: 1 }).seconds, 8);
+  assert.equal(simulate(page, 'group1', { scanInterval: 2 }).seconds, 16);
+});
 test('a cheaper skip link is used', () => {
   const items = [item('s'), ...Array.from({ length: 9 }, () => item('nav')), item('q')];
   const screens = [{ items, actions: [{ type: 'activate', item: 10 }], skip: { item: 0, to: 10 } }];

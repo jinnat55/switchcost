@@ -38,7 +38,7 @@ node --test                      # cost model and quiz screens
 pip install playwright && playwright install chromium
 python3 tests/e2e.py             # with the server above running
 ```
-`tests/e2e.py` drives the real app with real key presses, for both samples, both versions and all four methods (16 runs), and requires the on-screen counter to equal the model's prediction.
+`tests/e2e.py` drives the real app with automated key presses (Playwright, not people), for both samples, both versions and all four methods (16 runs), and requires the on-screen counter to equal the model's prediction.
 
 ## How it works
 | File | Job |

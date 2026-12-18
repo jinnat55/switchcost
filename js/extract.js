@@ -192,6 +192,8 @@ export function extract(doc) {
     const next = found.find((q) => p.compareDocumentPosition(q.anchor) & 4);
     if (next && t !== next.prompt) next.context = next.context ? `${t} ${next.context}` : t;
   });
+  const ids = [...doc.querySelectorAll('input[id],select[id],textarea[id]')].map((e) => e.id);
+  if (new Set(ids).size < ids.length) unsupported.push('Two answer controls share the same id, so their labels may be read wrongly');
   if (doc.querySelector('table,math,audio,video,svg[role="img"]')) unsupported.push('The page has a table, formula, figure or media that this version cannot carry over');
 
   const quiz = {
