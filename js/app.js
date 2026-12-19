@@ -225,9 +225,35 @@ $('tryOld').addEventListener('click', tryOriginal);
 $('tryNew').addEventListener('click', tryRebuilt);
 $('stop').addEventListener('click', () => stopLive('Stopped.'));
 $('download').addEventListener('click', () => {
-  const url = URL.createObjectURL(new Blob([exportQuiz(state.page.quiz, { mode: state.method, interval: opts().scanInterval * 1000 })], { type: 'text/html' }));
+  const url = URL.createObjectURL(new Blob([exportQuiz(state.page.quiz, { mode: state.method, interval: opts().scanInterval * 1000, textSize: Number($('optSize').value), contrast: $('optHc').checked, speak: $('optSpeak').checked })], { type: 'text/html' }));
   const a = el('a', { href: url, download: 'switchcost-quiz.html' });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
+$('copyReport').addEventListener('click', async () => {
+  const text = report();
+  try { await navigator.clipboard.writeText(text); $('copyStatus').textContent = 'Report copied.'; }
+  catch {
+    const t = el('textarea', { 'aria-label': 'Report text' }); t.value = text; document.body.append(t); t.select();
+    $('copyStatus').textContent = document.execCommand('copy') ? 'Report copied.' : 'Select and copy the text that appeared.';
+    t.remove();
+  }
+});
+function report() {
+  const { page, method } = state; if (!page) return '';
+  const metric = METHODS[method].headline;
+  const lines = [`SwitchCost report: ${page.quiz.title}`, `Counted with: ${METHODS[method].name} (${opts().secondsPerPress} s per press, scan every ${opts().scanInterval} s). Model estimates for an invented or pasted page, not timings from students.`, ''];
+  for (const [id, info] of Object.entries(METHODS)) {
+    const r = compute(id);
+    const cell = (x, cannot) => (x ? (cannot ? 'cannot finish' : `${x.presses} presses, ${fmtTime(x.seconds)}`) : 'no new version');
+    lines.push(`${info.name}: original ${cell(r.before, r.before.blocked.length)}; SwitchCost ${cell(r.after)}`);
+  }
+  const problems = [...page.barriers.map((b) => b.text), ...page.unsupported];
+  if (problems.length) lines.push('', 'Barriers and warnings:', ...problems.map((t) => `- ${t}`));
+  const before = simulate(page.screens, method, opts());
+  const list = fixes(page).map((f) => ({ ...f, saved: before[metric] - simulate(f.screens, method, opts())[metric] })).filter((f) => f.saved > 0).sort((a, b) => b.saved - a.saved);
+  if (list.length) lines.push('', 'Edits to the original page, best first:', ...list.map((f) => `- ${f.text} (saves ${metric === 'presses' ? `${f.saved} presses` : fmtTime(f.saved)})`));
+  if (page.leftBehind.length) lines.push('', 'Wording not carried over to the new version:', ...page.leftBehind.map((t) => `- ${t}`));
+  return lines.join('\n');
+}
 document.querySelector('.sample').click();

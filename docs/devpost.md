@@ -40,7 +40,7 @@ HTML, CSS, JavaScript (ES modules, no framework, no dependencies), Node.js test 
 
 ## Limitations
 - Press counts are checked against automated key presses in 16 browser runs. Times are model estimates only (press time and scan speed are settings), and none come from switch users yet.
-- Page-level tools such as "Read aloud" or "Text size" buttons on the original page are not carried over; the downloaded quiz relies on the browser's own zoom and the student's screen reader.
+- Page-level tools such as "Read aloud" or "Text size" buttons on the original page are not carried over. Instead, the downloaded quiz has its own text size, high contrast and read-aloud options (browser voice). Read-aloud was tested only with a stand-in speech engine, not with real voices or a screen reader.
 - Two answer controls with the same id are flagged, because their labels may be read wrongly.
 - Reads ordinary HTML forms: radio groups, checkbox groups, drop-downs, text boxes and draggable lists. Custom widgets, tables, formulas and media are reported as unsupported and no new version is offered.
 - A pasted page is read without its external stylesheets and scripts.

@@ -1,7 +1,7 @@
 // The low-effort quiz player. Self-contained apart from the helpers passed in,
 // so the downloaded quiz runs the very same code.
 export function mountPlayer(root, quiz, opts) {
-  const { buildScreen, reviewScreen, createScanner, mode = 'keyboard', interval = 1000, onPress, onDone } = opts;
+  const { buildScreen, reviewScreen, createScanner, mode = 'keyboard', interval = 1000, onPress, onDone, onScreen } = opts;
   const doc = root.ownerDocument;
   let q = 0, order = [], done = false, presses = 0, current = [], scanner = null;
   const answers = quiz.questions.map(() => null);
@@ -47,6 +47,10 @@ export function mountPlayer(root, quiz, opts) {
       });
       root.appendChild(ul);
     }
+    if (onScreen) {
+      const labels = items.filter((i) => i.role === 'option').map((i) => i.label);
+      onScreen(review ? 'Check your answers' : [`Question ${q + 1} of ${quiz.questions.length}`, question.prompt, question.context, labels.length ? `Options: ${labels.join('; ')}` : ''].filter(Boolean).join('. '));
+    }
     if (!keepFocus) { if (mode === 'keyboard') head.focus({ preventScroll: true }); scanner?.reset(); }
   }
 
@@ -65,6 +69,7 @@ export function mountPlayer(root, quiz, opts) {
     });
     if (marked) root.insertBefore(el('p', `${right} of ${marked} correct`, 'pl-step'), h.nextSibling);
     h.focus({ preventScroll: true });
+    onScreen?.(h.textContent);
     onDone?.({ presses, answers });
   }
 

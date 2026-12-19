@@ -12,12 +12,17 @@ export const PLAYER_CSS = `
 .pl-btn[aria-pressed="true"]::before{content:"✓ "}.pl-next,.pl-submit{background:#ffd9c7;font-weight:700}
 .pl-back,.pl-undo,.pl-change{min-height:48px;font-size:16px;box-shadow:0 3px 0 #14162b}
 .pl :focus-visible{outline:4px solid #b3400f;outline-offset:3px}.pl-review{padding-left:18px;font-size:16px}
-.pl-ok{color:#17603a}.pl-no{color:#8a2b0b}`;
+.pl-ok{color:#17603a}.pl-no{color:#8a2b0b}
+body.hc{background:#000;color:#fff}body.hc fieldset,body.hc #quiz:not(:empty){background:#000;border-color:#fff;color:#fff;box-shadow:none}
+body.hc select{background:#000;color:#fff;border-color:#fff}body.hc .pl{color:#fff}body.hc .pl-step,body.hc .pl-hint{color:#e6e6e6}
+body.hc .pl-btn,body.hc .pl-field{background:#000;color:#fff;border-color:#fff;box-shadow:0 5px 0 #fff}
+body.hc .pl-btn[aria-pressed="true"]{background:#ffeb3b;color:#000;border-color:#ffeb3b}body.hc .pl-next,body.hc .pl-submit{background:#1a1a1a}
+body.hc .pl :focus-visible,body.hc :focus-visible{outline-color:#ffeb3b}body.hc .pl-ok{color:#7dffb2}body.hc .pl-no{color:#ffb59e}`;
 
 const safeJSON = (v) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-export function exportQuiz(quiz, { mode = 'keyboard', interval = 1200 } = {}) {
+export function exportQuiz(quiz, { mode = 'keyboard', interval = 1200, textSize = 1, contrast = false, speak = false } = {}) {
   const speeds = [...new Set([800, 1200, 2000, Math.round(interval)])].sort((a, b) => a - b);
   const option = (value, label, chosen) => `<option value="${value}"${value === chosen ? ' selected' : ''}>${label}</option>`;
   const methods = [['keyboard', 'Keyboard, mouse or touch'], ['step2', 'Two switches (Space moves, Enter selects)'],
@@ -35,6 +40,9 @@ select{font:inherit;min-height:46px;border:2px solid #14162b;border-radius:12px;
 <fieldset id="setup"><legend>How do you want to answer?</legend>
 <p><label>Method <select id="mode">${methods.map(([v, l]) => option(v, l, mode)).join('')}</select></label>
 <label>Scan interval <select id="speed">${speeds.map((ms) => option(ms, `${ms / 1000} seconds`, Math.round(interval))).join('')}</select></label></p>
+<p><label>Text size <select id="size">${[['1', 'Normal'], ['1.25', 'Large'], ['1.5', 'Extra large']].map(([v, l]) => option(v, l, String(textSize))).join('')}</select></label>
+<label><input type="checkbox" id="hc"${contrast ? ' checked' : ''}> High contrast</label>
+<label id="speakLabel"><input type="checkbox" id="speak"${speak ? ' checked' : ''}> Read each question aloud (uses your browser's voice)</label></p>
 <p>Already set up for you. Press Space, Enter or your switch to start.</p>
 <button type="button" id="go" class="pl-btn" style="font:700 20px system-ui;width:100%;text-align:center;background:#ff6a2b">Start</button></fieldset>
 <div id="quiz" class="pl"></div></main>
@@ -44,13 +52,18 @@ ${createScanner.toString()}
 ${mountPlayer.toString()}
 ${buildScreen.toString()}
 ${reviewScreen.toString()}
-document.getElementById('go').focus();
+const $ = (id) => document.getElementById(id);
+if (!('speechSynthesis' in window)) { $('speak').checked = false; $('speakLabel').hidden = true; }
+const look = () => { document.body.classList.toggle('hc', $('hc').checked); document.querySelector('main').style.zoom = $('size').value; };
+$('hc').addEventListener('change', look); $('size').addEventListener('change', look); look();
+const say = (text) => { if (!$('speak').checked) return; speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); };
+$('go').focus();
 document.getElementById('go').addEventListener('click', (e) => {
   const mode = document.getElementById('mode').value;
   const interval = Number(document.getElementById('speed').value);
   document.getElementById('setup').hidden = true;
   e.target.blur();
-  mountPlayer(document.getElementById('quiz'), QUIZ, { mode, interval, buildScreen, reviewScreen, createScanner });
+  mountPlayer(document.getElementById('quiz'), QUIZ, { mode, interval, buildScreen, reviewScreen, createScanner, onScreen: say });
 });
 </script></body></html>`;
 }

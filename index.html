@@ -77,7 +77,15 @@
   <section class="card" aria-labelledby="s4">
     <h2 id="s4"><span class="num">4</span> Take the low-effort version with you</h2>
     <div id="check"></div>
+    <fieldset class="opts"><legend>Make the file easier to read</legend>
+      <label>Text size <select id="optSize"><option value="1">Normal</option><option value="1.25">Large</option><option value="1.5">Extra large</option></select></label>
+      <label><input type="checkbox" id="optHc"> High contrast</label>
+      <label><input type="checkbox" id="optSpeak"> Read each question aloud</label>
+      <p class="note">These cost no presses: they are applied before the first one. Reading aloud uses the browser's own voice, so it may sound different on each device.</p>
+    </fieldset>
     <button type="button" class="btn primary" id="download">Download the quiz (one HTML file)</button>
+    <button type="button" class="btn" id="copyReport">Copy a short report</button>
+    <p id="copyStatus" role="status" class="note"></p>
     <p class="note">The file opens already set to the method and speed chosen above, so one press starts it. It works offline and has no time limit. It does not send answers anywhere, so it suits practice and self-checks, not graded exams.</p>
   </section>
 </main>

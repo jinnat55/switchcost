@@ -61,3 +61,7 @@ Assumptions behind the numbers are listed in the app under "How these numbers ar
 
 ## Credits
 Built for AccessED Hacks with AI assistance (Claude) for research, code, tests and the demo video. The video narration is a synthetic voice (Kokoro TTS). All sample content is invented. MIT licence.
+
+## Reading options and report
+
+Before downloading the new quiz you can set text size (normal, large, extra large), high contrast, and "read each question aloud". These are applied before the first press, so they add no presses. The same file also has them in its start screen. "Copy a short report" puts a plain-text summary (all four methods, barriers, best edits) on the clipboard for a teacher. Tests: `python3 tests/features.py` (server on port 8765).
